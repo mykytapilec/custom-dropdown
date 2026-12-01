@@ -288,6 +288,9 @@ export function CustomDropdown({
                 key={option.value}
                 className={[
                   'custom-dropdown__option',
+                  option.value === selectedValue
+                    ? 'custom-dropdown__option--selected'
+                    : '',
                   index === activeIndex
                     ? 'custom-dropdown__option--active'
                     : '',

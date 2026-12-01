@@ -297,6 +297,29 @@ describe('CustomDropdown', () => {
     expect(trigger).toHaveTextContent('Svelte');
   });
 
+  it('highlights the selected option', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <CustomDropdown
+        ariaLabel="Framework"
+        options={options}
+        value="vue"
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Framework' }));
+
+    const vueOption = screen.getByRole('option', { name: 'Vue' });
+    const reactOption = screen.getByRole('option', { name: 'React' });
+
+    expect(vueOption).toHaveClass('custom-dropdown__option--selected');
+    expect(vueOption).toHaveAttribute('aria-selected', 'true');
+
+    expect(reactOption).not.toHaveClass('custom-dropdown__option--selected');
+    expect(reactOption).toHaveAttribute('aria-selected', 'false');
+  });
+
   it('keeps the active option separate from the selected option', async () => {
     const user = userEvent.setup();
 
@@ -313,17 +336,21 @@ describe('CustomDropdown', () => {
     const reactOption = screen.getByRole('option', { name: 'React' });
     const vueOption = screen.getByRole('option', { name: 'Vue' });
 
+    expect(reactOption).toHaveClass('custom-dropdown__option--selected');
     expect(reactOption).toHaveAttribute('aria-selected', 'true');
     expect(vueOption).toHaveAttribute('aria-selected', 'false');
 
     fireEvent.mouseMove(vueOption);
 
     expect(vueOption).toHaveClass('custom-dropdown__option--active');
+    expect(vueOption).not.toHaveClass('custom-dropdown__option--selected');
+
     expect(reactOption).not.toHaveClass('custom-dropdown__option--active');
+    expect(reactOption).toHaveClass('custom-dropdown__option--selected');
     expect(reactOption).toHaveAttribute('aria-selected', 'true');
   });
 
-    it('assigns unique listbox IDs to multiple dropdown instances', async () => {
+  it('assigns unique listbox IDs to multiple dropdown instances', async () => {
     const user = userEvent.setup();
 
     render(
